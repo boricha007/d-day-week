@@ -241,11 +241,19 @@ function visible() { const k = wkKey(now()); return S.tasks.filter((t) => t.repe
 const isDone = (t) => !!S.done[wkKey(now()) + ':' + t.id];
 function badge(t) {
   if (isDone(t)) return ['완료', 'gr'];
-  const n = t.day - dow(now());
+  const todayIdx = dow(now());
+  if (t.repeat) {
+    let diff = t.day - todayIdx;
+    if (diff < 0) diff += 7;
+    if (diff === 0) return ['D-Day', 'rd'];
+    return ['D-' + diff, diff <= 2 ? 'or' : ''];
+  }
+  const n = t.day - todayIdx;
   if (n > 0) return ['D-' + n, n <= 2 ? 'or' : ''];
   if (n === 0) return ['D-Day', 'rd'];
-  return ['D+' + (-n), 'rd'];
+  return ['기한지남', 'rd'];
 }
+
 function sorted(list) {
   return [...list].sort((a, b) => (isDone(a) - isDone(b)) || (a.day - b.day));
 }
