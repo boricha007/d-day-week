@@ -217,13 +217,38 @@ const saveCache = (uid, data) => {
   try { localStorage.setItem(cacheKey(uid), JSON.stringify(data)); } catch (e) {}
 };
 
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
 async function persist() {
   if (!currentUser) return;
+  const cleanState = {
+    tasks: Array.isArray(S.tasks) ? S.tasks.map((t) => ({
+      id: String(t.id),
+      title: String(t.title || ''),
+      day: Number.isFinite(Number(t.day)) ? Number(t.day) : 0,
+      repeat: Boolean(t.repeat),
+      notifyTime: t.notifyTime ? String(t.notifyTime) : '',
+      week: String(t.week || wkKey(now()))
+    })) : [],
+    done: S.done && typeof S.done === 'object' ? S.done : {},
+    theme: {
+      mode: S.theme?.mode || 'system',
+      accent: S.theme?.accent || '#3b6cf6'
+    }
+  };
+  S = cleanState;
   saveCache(currentUser.uid, S);
   try {
     await setDoc(doc(db, 'users', currentUser.uid), S, { merge: false });
   } catch (e) {
     console.error('Firestore 저장 실패:', e);
+    showToast('저장 실패: ' + (e.code || e.message));
   }
 }
 
@@ -239,6 +264,7 @@ function wkKey(d) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function visible() { const k = wkKey(now()); return S.tasks.filter((t) => t.repeat || t.week === k); }
 const isDone = (t) => !!S.done[wkKey(now()) + ':' + t.id];
+
 function badge(t) {
   if (isDone(t)) return ['완료', 'gr'];
   const todayIdx = dow(now());
@@ -256,14 +282,6 @@ function badge(t) {
 
 function sorted(list) {
   return [...list].sort((a, b) => (isDone(a) - isDone(b)) || (a.day - b.day));
-}
-
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.style.display = 'block';
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => { el.style.display = 'none'; }, 4000);
 }
 
 function triggerReminder(task) {
@@ -319,7 +337,6 @@ window.openEdit = function(id) {
   document.getElementById('nt').value = task.notifyTime || '';
   dlg.showModal();
 };
-
 window.selectDay = function(dayIdx) {
   selectedDay = (selectedDay === dayIdx) ? null : dayIdx;
   render();
@@ -526,20 +543,27 @@ onAuthStateChanged(auth, (user) => {
   applyTheme();
   render();
 
-  unsubDoc = onSnapshot(doc(db, 'users', user.uid), (snap) => {
-    if (snap.exists()) {
-      const d = snap.data();
-      S = {
-        tasks: Array.isArray(d.tasks) ? d.tasks : [],
-        done: d.done && typeof d.done === 'object' ? d.done : {},
-        theme: { ...DEFAULT_THEME, ...(d.theme || {}) }
-      };
-      saveCache(user.uid, S);
-    } else {
-      persist();
+  unsubDoc = onSnapshot(
+    doc(db, 'users', user.uid),
+    (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        S = {
+          tasks: Array.isArray(d.tasks) ? d.tasks : [],
+          done: d.done && typeof d.done === 'object' ? d.done : {},
+          theme: { ...DEFAULT_THEME, ...(d.theme || {}) }
+        };
+        saveCache(user.uid, S);
+      } else {
+        persist();
+      }
+      render();
+    },
+    (err) => {
+      console.error('Firestore 구독 실패:', err);
+      showToast('동기화 오류: ' + (err.code || err.message));
     }
-    render();
-  });
+  );
 });
 
 document.addEventListener('visibilitychange', () => {
