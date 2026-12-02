@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Weekly D-Day</title></head>
+<body>
+<script>
+(async()=>{
+  const U='__APP_URL__';
+  let h=null;
+  try{
+    if(navigator.onLine!==false){
+      const c=new AbortController();const t=setTimeout(()=>c.abort(),2500);
+      const r=await fetch(U+'?t='+Date.now(),{cache:'no-store',signal:c.signal});
+      clearTimeout(t);
+      if(r.ok){const x=await r.text();if(x.includes('</html>')){h=x;try{localStorage.setItem('app_cache',x)}catch(e){}}}
+    }
+  }catch(e){}
+  if(!h){try{h=localStorage.getItem('app_cache')}catch(e){}}
+  if(!h){try{h=await(await fetch('app.html')).text()}catch(e){}}
+  if(h){document.open();document.write(h);document.close()}
+  else document.body.textContent='앱을 불러오지 못했어요';
+})();
+</script>
+</body></html>
