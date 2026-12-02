@@ -13,6 +13,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Ap
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 h1{font-size:20px;margin:4px 0 2px}
 .sub{color:var(--sub);font-size:13px}
+.acct{color:var(--sub);font-size:12px;margin-bottom:2px;word-break:break-all}
 .top-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .ghost{background:var(--nu);color:var(--tx);border:0;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
 .bar{height:8px;background:var(--nu);border-radius:8px;margin:10px 0 12px;overflow:hidden}
@@ -92,9 +93,11 @@ input[type=text],input[type=email],input[type=password],input[type=time]{width:1
   <div class="top">
     <div>
       <h1>Weekly D-Day</h1>
+      <div class="acct" id="acct"></div>
       <div class="sub" id="wk"></div>
     </div>
     <div class="top-btns">
+      <button class="ghost" id="btnRefresh">새로고침</button>
       <button class="ghost" id="btnTheme">테마</button>
       <button class="ghost" id="btnLogout">로그아웃</button>
     </div>
@@ -155,7 +158,7 @@ import {
   createUserWithEmailAndPassword, signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  getFirestore, doc, setDoc, onSnapshot
+  getFirestore, doc, setDoc, getDoc, onSnapshot
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -222,7 +225,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.style.display = 'block';
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => { el.style.display = 'none'; }, 4000);
+  showToast._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
 }
 
 async function persist() {
@@ -249,6 +252,36 @@ async function persist() {
   } catch (e) {
     console.error('Firestore 저장 실패:', e);
     showToast('저장 실패: ' + (e.code || e.message));
+  }
+}
+
+async function syncNow() {
+  if (!currentUser) return;
+  const btn = document.getElementById('btnRefresh');
+  if (btn) btn.disabled = true;
+  showToast('동기화 중...');
+  try {
+    const snap = await getDoc(doc(db, 'users', currentUser.uid));
+    if (snap.exists()) {
+      const d = snap.data();
+      S = {
+        tasks: Array.isArray(d.tasks) ? d.tasks : [],
+        done: d.done && typeof d.done === 'object' ? d.done : {},
+        theme: { ...DEFAULT_THEME, ...(d.theme || {}) }
+      };
+      saveCache(currentUser.uid, S);
+      render();
+      showToast('최신 데이터 동기화 완료');
+    } else {
+      await persist();
+      render();
+      showToast('문서 생성 완료');
+    }
+  } catch (e) {
+    console.error('동기화 실패:', e);
+    showToast('동기화 실패: ' + (e.code || e.message));
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -385,6 +418,7 @@ function render() {
   const dnAll = allVisible.filter(isDone).length;
   const d = now();
 
+  document.getElementById('acct').textContent = currentUser.email ? '계정: ' + currentUser.email : '';
   document.getElementById('wk').textContent =
     (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + D[dow(d)] + ') · ' + dnAll + ' / ' + allVisible.length + ' 완료';
   document.getElementById('pb').style.width = (allVisible.length ? dnAll / allVisible.length * 100 : 0) + '%';
@@ -414,6 +448,8 @@ function render() {
     `<div class="h"><span>이번 주</span><span>${dnAll}/${allVisible.length}${open ? ' · ' + badge(open)[0] : ''}</span></div>` +
     (wgSorted.length ? wgSorted.slice(0, 6).map((t) => `<div class="r ${isDone(t) ? 'd' : ''}"><button class="ck ${isDone(t) ? 'on' : ''}" onclick="toggle('${esc(t.id)}')">${isDone(t) ? '✓' : ''}</button><span class="t2">${esc(t.title)}</span><span class="b ${badge(t)[1]}">${badge(t)[0]}</span></div>`).join('') : '<div class="sub">할 일 없음</div>');
 }
+
+document.getElementById('btnRefresh').onclick = syncNow;
 
 document.getElementById('btnResetDay').onclick = () => {
   selectedDay = null;
@@ -567,6 +603,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && currentUser) syncNow();
   render();
   checkReminders();
 });
