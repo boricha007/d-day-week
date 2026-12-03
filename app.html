@@ -9,7 +9,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--card:#1d1d1d;--tx:#f2f2ee;--sub:#8f8f8a;--line:#2c2c2a;--nu:#2c2c2a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#121212;--card:#1d1d1d;--tx:#f2f2ee;--sub:#8f8f8a;--line:#2c2c2a;--nu:#2c2c2a;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;max-width:520px;padding:16px 16px 96px}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;max-width:520px;padding:16px 16px 96px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 h1{font-size:20px;margin:4px 0 2px}
 .sub{color:var(--sub);font-size:13px}
@@ -24,22 +24,30 @@ h1{font-size:20px;margin:4px 0 2px}
 .day-btn .dd{font-size:13px;font-weight:700;margin-top:2px}
 .day-btn .dots{display:flex;justify-content:center;gap:3px;min-height:8px;margin-top:4px;align-items:center}
 .day-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--ac)}
-.day-btn .dot.done{background:var(--gr)}
+.day-btn .dot.done{opacity:.45}
 .day-btn.today{border-color:var(--ac)}
 .day-btn.sel{background:var(--ac);border-color:var(--ac);color:#fff}
 .day-btn.sel .dn,.day-btn.sel .dd{color:#fff}
-.day-btn.sel .dot{background:#fff}
+.day-btn.sel .dot{background:#fff !important}
+.cat-strip{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
+.cat-strip::-webkit-scrollbar{display:none}
+.cat-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:12px;cursor:pointer;white-space:nowrap;flex:none}
+.cat-chip .cdot{width:8px;height:8px;border-radius:50%;flex:none}
+.cat-chip.on{border-color:var(--tx);font-weight:700;background:var(--nu)}
 .filter-bar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px;font-size:12px;color:var(--sub)}
 .link-btn{background:none;border:0;color:var(--ac);font-size:12px;font-weight:600;cursor:pointer;padding:0}
-.t{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px;margin-bottom:8px}
+.t{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:12px 12px;margin-bottom:8px}
 .t.d .n{text-decoration:line-through;color:var(--sub)}
-.n{flex:1;min-width:0}.n b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.n span{font-size:12px;color:var(--sub)}
+.n{flex:1;min-width:0}
+.n-top{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.n b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;color:#fff;white-space:nowrap;flex:none}
+.n span.meta{font-size:12px;color:var(--sub);display:block}
 .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--sub);background:none;flex:none;cursor:pointer;color:#fff;font-size:15px;line-height:1;padding:0}
 .ck.on{background:var(--gr);border-color:var(--gr)}
 .b{font-size:12px;font-weight:700;padding:4px 8px;border-radius:20px;background:var(--nu);color:var(--tx);white-space:nowrap}
 .b.or{background:var(--or);color:#fff}.b.rd{background:var(--rd);color:#fff}.b.gr{background:var(--gr);color:#fff}
-.icon-btn{background:none;border:0;color:var(--sub);font-size:12px;cursor:pointer;padding:4px 6px;border-radius:8px}
+.icon-btn{background:none;border:0;color:var(--sub);font-size:12px;cursor:pointer;padding:4px 6px;border-radius:8px;white-space:nowrap}
 .icon-btn:hover{background:var(--nu);color:var(--tx)}
 .x{background:none;border:0;color:var(--sub);font-size:18px;cursor:pointer;padding:0 2px}
 h2{font-size:14px;margin:24px 0 8px;color:var(--sub);font-weight:600}
@@ -47,17 +55,30 @@ h2{font-size:14px;margin:24px 0 8px;color:var(--sub);font-weight:600}
 .w .h{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px}
 .w .r{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}
 .w .r .ck{width:20px;height:20px;font-size:12px}
+.w .r .wdot{width:8px;height:8px;border-radius:50%;flex:none}
 .w .r.d span.t2{text-decoration:line-through;color:var(--sub)}
 .w .r span.t2{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fab{position:fixed;right:max(16px,calc(50% - 244px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--ac);color:#fff;border:0;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
-dialog{border:0;border-radius:20px;background:var(--card);color:var(--tx);width:min(92vw,400px);padding:20px}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--tx);width:min(92vw,420px);padding:20px;max-height:88vh;overflow-y:auto}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dlg-title{font-size:16px;font-weight:700;margin-bottom:12px}
 input[type=text],input[type=email],input[type=password],input[type=time]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:15px;margin-bottom:10px}
+input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;flex:none}
 .days{display:flex;gap:5px;margin:10px 0}
 .days label{flex:1}.days input{display:none}
 .days span{display:block;text-align:center;padding:9px 0;border-radius:10px;background:var(--nu);font-size:13px;cursor:pointer}
 .days input:checked+span{background:var(--ac);color:#fff}
+.cat-pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.cat-opt{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:12px;cursor:pointer}
+.cat-opt.on{border-color:var(--tx);background:var(--nu);font-weight:700}
+.cat-manage-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cat-manage-row:last-child{border-bottom:0}
+.cat-manage-row input[type=text]{margin-bottom:0;padding:7px 9px;font-size:13px;flex:1}
+.cat-add-box{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cat-add-box input[type=text]{margin-bottom:0;padding:8px 10px;font-size:14px;flex:1}
+.mini-swatches{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.msw{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.msw:hover{transform:scale(1.1)}
 .row{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-size:14px;gap:10px}
 .seg{display:flex;gap:6px;margin:8px 0 14px}
 .seg button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:13px;cursor:pointer}
@@ -97,6 +118,7 @@ input[type=text],input[type=email],input[type=password],input[type=time]{width:1
       <div class="sub" id="wk"></div>
     </div>
     <div class="top-btns">
+      <button class="ghost" id="btnCats">카테고리</button>
       <button class="ghost" id="btnRefresh">새로고침</button>
       <button class="ghost" id="btnTheme">테마</button>
       <button class="ghost" id="btnLogout">로그아웃</button>
@@ -105,9 +127,10 @@ input[type=text],input[type=email],input[type=password],input[type=time]{width:1
   <div class="bar"><i id="pb"></i></div>
 
   <div class="week-strip" id="weekStrip"></div>
+  <div class="cat-strip" id="catStrip"></div>
   <div class="filter-bar">
     <span id="filterLabel">이번 주 전체 일정</span>
-    <button class="link-btn" id="btnResetDay" style="display:none">전체 보기</button>
+    <button class="link-btn" id="btnResetFilter" style="display:none">필터 초기화</button>
   </div>
 
   <div id="list"></div>
@@ -120,6 +143,8 @@ input[type=text],input[type=email],input[type=password],input[type=time]{width:1
   <div class="dlg-title" id="dlgTitle">할 일 추가</div>
   <input type="text" id="ti" placeholder="할 일 (예: 주간 보고서)" maxlength="40" style="margin-bottom:0">
   <div class="days" id="days"></div>
+  <div class="sub" style="margin-top:8px">카테고리 (색상 구분)</div>
+  <div class="cat-pick" id="catPick"></div>
   <div class="row"><span>매주 반복</span><input type="checkbox" id="rp" checked></div>
   <div class="row">
     <span>알림 시각 (선택)</span>
@@ -128,6 +153,21 @@ input[type=text],input[type=email],input[type=password],input[type=time]{width:1
   <div class="btns">
     <button id="cn">취소</button>
     <button class="p" id="ok">저장</button>
+  </div>
+</dialog>
+
+<dialog id="catDlg">
+  <div class="dlg-title">카테고리 색상 관리</div>
+  <div class="sub" style="margin-bottom:8px">색상과 이름을 자유롭게 만들어 할 일을 구분할 수 있음.</div>
+  <div id="catManageList"></div>
+  <div class="cat-add-box">
+    <input type="color" id="newCatColor" value="#3b6cf6" title="카테고리 색상 선택">
+    <input type="text" id="newCatName" placeholder="새 카테고리 이름 (예: 공부, 운동)" maxlength="16">
+    <button type="button" class="ghost" id="btnAddCat" style="padding:9px 12px;background:var(--ac);color:#fff">추가</button>
+  </div>
+  <div class="mini-swatches" id="catPresetSwatches"></div>
+  <div class="btns">
+    <button id="closeCatDlg">닫기</button>
   </div>
 </dialog>
 
@@ -184,14 +224,39 @@ const COLORS = [
   { name: '퍼플', hex: '#7c5dfa' },
   { name: '핑크', hex: '#e04f8a' }
 ];
+const CAT_PRESETS = ['#3b6cf6', '#2fa56b', '#f08a24', '#e5484d', '#7c5dfa', '#e04f8a', '#0ea5e9', '#14b8a6', '#eab308', '#64748b'];
+const DEFAULT_CATEGORIES = [
+  { id: 'cat_work', name: '공부·업무', color: '#3b6cf6' },
+  { id: 'cat_life', name: '개인·생활', color: '#2fa56b' },
+  { id: 'cat_imp', name: '중요', color: '#e5484d' }
+];
 const DEFAULT_THEME = { mode: 'system', accent: '#3b6cf6' };
 
-let S = { tasks: [], done: {}, theme: { ...DEFAULT_THEME } };
+let S = { tasks: [], done: {}, categories: [...DEFAULT_CATEGORIES], theme: { ...DEFAULT_THEME } };
 let currentUser = null;
 let unsubDoc = null;
 let selectedDay = null;
+let selectedCat = null; // null = 전체, 'none' = 미분류, 또는 cat.id
 let editingId = null;
+let draftCatId = '';
+let lastSyncAt = 0;
 const firedNotifs = new Set();
+
+function normalizeCategories(raw) {
+  if (!Array.isArray(raw)) return [...DEFAULT_CATEGORIES];
+  return raw
+    .filter((c) => c && typeof c === 'object' && c.name)
+    .map((c, idx) => ({
+      id: String(c.id || ('cat_' + idx)),
+      name: String(c.name).slice(0, 16),
+      color: /^#[0-9a-fA-F]{6}$/.test(String(c.color || '')) ? String(c.color) : '#3b6cf6'
+    }));
+}
+
+function getCat(catId) {
+  if (!catId) return null;
+  return (S.categories || []).find((c) => c.id === catId) || null;
+}
 
 function applyTheme() {
   const mode = S.theme?.mode || 'system';
@@ -211,6 +276,7 @@ const loadCache = (uid) => {
       S = {
         tasks: Array.isArray(p.tasks) ? p.tasks : [],
         done: p.done && typeof p.done === 'object' ? p.done : {},
+        categories: Array.isArray(p.categories) ? normalizeCategories(p.categories) : [...DEFAULT_CATEGORIES],
         theme: { ...DEFAULT_THEME, ...(p.theme || {}) }
       };
     }
@@ -237,9 +303,11 @@ async function persist() {
       day: Number.isFinite(Number(t.day)) ? Number(t.day) : 0,
       repeat: Boolean(t.repeat),
       notifyTime: t.notifyTime ? String(t.notifyTime) : '',
+      catId: t.catId ? String(t.catId) : '',
       week: String(t.week || wkKey(now()))
     })) : [],
     done: S.done && typeof S.done === 'object' ? S.done : {},
+    categories: normalizeCategories(S.categories),
     theme: {
       mode: S.theme?.mode || 'system',
       accent: S.theme?.accent || '#3b6cf6'
@@ -255,11 +323,18 @@ async function persist() {
   }
 }
 
-async function syncNow() {
+async function syncNow(manual = false) {
   if (!currentUser) return;
+  const nowMs = Date.now();
+  if (manual && nowMs - lastSyncAt < 3000) {
+    showToast('잠시 후 다시 시도하세요');
+    return;
+  }
+  lastSyncAt = nowMs;
+
   const btn = document.getElementById('btnRefresh');
   if (btn) btn.disabled = true;
-  showToast('동기화 중...');
+  if (manual) showToast('동기화 중...');
   try {
     const snap = await getDoc(doc(db, 'users', currentUser.uid));
     if (snap.exists()) {
@@ -267,19 +342,20 @@ async function syncNow() {
       S = {
         tasks: Array.isArray(d.tasks) ? d.tasks : [],
         done: d.done && typeof d.done === 'object' ? d.done : {},
+        categories: Array.isArray(d.categories) ? normalizeCategories(d.categories) : [...DEFAULT_CATEGORIES],
         theme: { ...DEFAULT_THEME, ...(d.theme || {}) }
       };
       saveCache(currentUser.uid, S);
       render();
-      showToast('최신 데이터 동기화 완료');
+      if (manual) showToast('최신 데이터 동기화 완료');
     } else {
       await persist();
       render();
-      showToast('문서 생성 완료');
+      if (manual) showToast('문서 생성 완료');
     }
   } catch (e) {
     console.error('동기화 실패:', e);
-    showToast('동기화 실패: ' + (e.code || e.message));
+    if (manual) showToast('동기화 실패: ' + (e.code || e.message));
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -318,7 +394,9 @@ function sorted(list) {
 }
 
 function triggerReminder(task) {
-  const msg = `[${D[task.day]}요일 알림] ${task.title}`;
+  const cat = getCat(task.catId);
+  const prefix = cat ? `[${cat.name}] ` : '';
+  const msg = `${prefix}[${D[task.day]}요일 알림] ${task.title}`;
   showToast(msg);
   if ('Notification' in window && Notification.permission === 'granted') {
     try { new Notification('Weekly D-Day', { body: msg }); } catch (e) {}
@@ -361,6 +439,7 @@ window.openEdit = function(id) {
   const task = S.tasks.find((t) => t.id === id);
   if (!task) return;
   editingId = id;
+  draftCatId = getCat(task.catId) ? task.catId : '';
   document.getElementById('dlgTitle').textContent = '할 일 수정';
   document.getElementById('ok').textContent = '수정 저장';
   document.getElementById('ti').value = task.title;
@@ -368,10 +447,15 @@ window.openEdit = function(id) {
   if (radio) radio.checked = true;
   document.getElementById('rp').checked = !!task.repeat;
   document.getElementById('nt').value = task.notifyTime || '';
+  renderCatPicker();
   dlg.showModal();
 };
 window.selectDay = function(dayIdx) {
   selectedDay = (selectedDay === dayIdx) ? null : dayIdx;
+  render();
+};
+window.selectCatFilter = function(catId) {
+  selectedCat = (selectedCat === catId) ? null : catId;
   render();
 };
 
@@ -383,9 +467,11 @@ function renderWeekStrip(allVisible) {
   document.getElementById('weekStrip').innerHTML = D.map((label, idx) => {
     const cellDate = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + idx);
     const dayTasks = allVisible.filter((t) => t.day === idx);
-    const dotsHtml = dayTasks.slice(0, 4).map((t) =>
-      `<span class="dot ${isDone(t) ? 'done' : ''}"></span>`
-    ).join('');
+    const dotsHtml = dayTasks.slice(0, 4).map((t) => {
+      const cat = getCat(t.catId);
+      const dotColor = cat ? cat.color : 'var(--ac)';
+      return `<span class="dot ${isDone(t) ? 'done' : ''}" style="background:${dotColor}"></span>`;
+    }).join('');
     const cls = [
       'day-btn',
       idx === todayIdx ? 'today' : '',
@@ -398,11 +484,35 @@ function renderWeekStrip(allVisible) {
       <div class="dots">${dotsHtml}</div>
     </button>`;
   }).join('');
+}
 
-  const resetBtn = document.getElementById('btnResetDay');
+function renderCatStrip() {
+  const cats = S.categories || [];
+  const chips = [
+    `<button type="button" class="cat-chip ${selectedCat === null ? 'on' : ''}" onclick="selectCatFilter(null)">전체</button>`,
+    ...cats.map((c) =>
+      `<button type="button" class="cat-chip ${selectedCat === c.id ? 'on' : ''}" onclick="selectCatFilter('${esc(c.id)}')">
+        <span class="cdot" style="background:${esc(c.color)}"></span>${esc(c.name)}
+      </button>`
+    ),
+    `<button type="button" class="cat-chip ${selectedCat === 'none' ? 'on' : ''}" onclick="selectCatFilter('none')">미분류</button>`
+  ];
+  document.getElementById('catStrip').innerHTML = chips.join('');
+}
+
+function renderFilterBar() {
+  const resetBtn = document.getElementById('btnResetFilter');
   const filterLabel = document.getElementById('filterLabel');
-  if (selectedDay !== null) {
-    filterLabel.textContent = `${D[selectedDay]}요일 일정 보기`;
+  const parts = [];
+  if (selectedDay !== null) parts.push(`${D[selectedDay]}요일`);
+  if (selectedCat === 'none') parts.push('미분류');
+  else if (selectedCat) {
+    const c = getCat(selectedCat);
+    if (c) parts.push(c.name);
+  }
+
+  if (parts.length) {
+    filterLabel.textContent = `${parts.join(' · ')} 필터링 중`;
     resetBtn.style.display = 'inline';
   } else {
     filterLabel.textContent = '이번 주 전체 일정';
@@ -414,6 +524,10 @@ function render() {
   if (!currentUser) return;
   applyTheme();
 
+  if (selectedCat && selectedCat !== 'none' && !getCat(selectedCat)) {
+    selectedCat = null;
+  }
+
   const allVisible = visible();
   const dnAll = allVisible.filter(isDone).length;
   const d = now();
@@ -424,43 +538,80 @@ function render() {
   document.getElementById('pb').style.width = (allVisible.length ? dnAll / allVisible.length * 100 : 0) + '%';
 
   renderWeekStrip(allVisible);
+  renderCatStrip();
+  renderFilterBar();
 
-  const filtered = selectedDay !== null
-    ? allVisible.filter((t) => t.day === selectedDay)
-    : allVisible;
+  let filtered = allVisible;
+  if (selectedDay !== null) filtered = filtered.filter((t) => t.day === selectedDay);
+  if (selectedCat === 'none') filtered = filtered.filter((t) => !getCat(t.catId));
+  else if (selectedCat) filtered = filtered.filter((t) => t.catId === selectedCat);
+
   const listItems = sorted(filtered);
 
   document.getElementById('list').innerHTML = listItems.length ? listItems.map((t) => {
     const [b, c] = badge(t);
+    const cat = getCat(t.catId);
+    const borderStyle = cat ? `border-left-color:${esc(cat.color)}` : '';
+    const catTag = cat
+      ? `<span class="cat-tag" style="background:${esc(cat.color)}">${esc(cat.name)}</span>`
+      : '';
     const meta = `${D[t.day]}요일 마감${t.repeat ? ' · 매주 반복' : ''}${t.notifyTime ? ' · 알림 ' + esc(t.notifyTime) : ''}`;
-    return `<div class="t ${isDone(t) ? 'd' : ''}">
+    return `<div class="t ${isDone(t) ? 'd' : ''}" style="${borderStyle}">
       <button class="ck ${isDone(t) ? 'on' : ''}" onclick="toggle('${esc(t.id)}')">${isDone(t) ? '✓' : ''}</button>
-      <div class="n"><b>${esc(t.title)}</b><span>${meta}</span></div>
+      <div class="n">
+        <div class="n-top">${catTag}<b>${esc(t.title)}</b></div>
+        <span class="meta">${meta}</span>
+      </div>
       <span class="b ${c}">${b}</span>
       <button class="icon-btn" onclick="openEdit('${esc(t.id)}')">수정</button>
       <button class="x" onclick="del('${esc(t.id)}')" aria-label="삭제">×</button>
     </div>`;
-  }).join('') : `<div class="empty">${selectedDay !== null ? D[selectedDay] + '요일에 등록된 할 일이 없음' : '+ 버튼으로 이번 주 할 일을 추가해 보세요'}</div>`;
+  }).join('') : `<div class="empty">조건에 맞는 할 일이 없음</div>`;
 
   const wgSorted = sorted(allVisible);
   const open = wgSorted.filter((t) => !isDone(t))[0];
   document.getElementById('wg').innerHTML =
     `<div class="h"><span>이번 주</span><span>${dnAll}/${allVisible.length}${open ? ' · ' + badge(open)[0] : ''}</span></div>` +
-    (wgSorted.length ? wgSorted.slice(0, 6).map((t) => `<div class="r ${isDone(t) ? 'd' : ''}"><button class="ck ${isDone(t) ? 'on' : ''}" onclick="toggle('${esc(t.id)}')">${isDone(t) ? '✓' : ''}</button><span class="t2">${esc(t.title)}</span><span class="b ${badge(t)[1]}">${badge(t)[0]}</span></div>`).join('') : '<div class="sub">할 일 없음</div>');
+    (wgSorted.length ? wgSorted.slice(0, 6).map((t) => {
+      const cat = getCat(t.catId);
+      const dot = cat ? `<span class="wdot" style="background:${esc(cat.color)}"></span>` : '';
+      return `<div class="r ${isDone(t) ? 'd' : ''}"><button class="ck ${isDone(t) ? 'on' : ''}" onclick="toggle('${esc(t.id)}')">${isDone(t) ? '✓' : ''}</button>${dot}<span class="t2">${esc(t.title)}</span><span class="b ${badge(t)[1]}">${badge(t)[0]}</span></div>`;
+    }).join('') : '<div class="sub">할 일 없음</div>');
 }
 
-document.getElementById('btnRefresh').onclick = syncNow;
+document.getElementById('btnRefresh').onclick = () => syncNow(true);
 
-document.getElementById('btnResetDay').onclick = () => {
+document.getElementById('btnResetFilter').onclick = () => {
   selectedDay = null;
+  selectedCat = null;
   render();
 };
 
+/* 할 일 추가/수정 모달 */
 const dlg = document.getElementById('dlg');
 document.getElementById('days').innerHTML = D.map((x, i) => `<label><input type="radio" name="dy" value="${i}"><span>${x}</span></label>`).join('');
 
+window.pickDraftCat = function(id) {
+  draftCatId = id;
+  renderCatPicker();
+};
+
+function renderCatPicker() {
+  const cats = S.categories || [];
+  const items = [
+    `<button type="button" class="cat-opt ${draftCatId === '' ? 'on' : ''}" onclick="pickDraftCat('')">없음</button>`,
+    ...cats.map((c) =>
+      `<button type="button" class="cat-opt ${draftCatId === c.id ? 'on' : ''}" onclick="pickDraftCat('${esc(c.id)}')">
+        <span class="cdot" style="width:8px;height:8px;border-radius:50%;background:${esc(c.color)}"></span>${esc(c.name)}
+      </button>`
+    )
+  ];
+  document.getElementById('catPick').innerHTML = items.join('');
+}
+
 document.getElementById('add').onclick = () => {
   editingId = null;
+  draftCatId = (selectedCat && selectedCat !== 'none' && getCat(selectedCat)) ? selectedCat : '';
   document.getElementById('dlgTitle').textContent = '할 일 추가';
   document.getElementById('ok').textContent = '추가';
   document.getElementById('ti').value = '';
@@ -469,6 +620,7 @@ document.getElementById('add').onclick = () => {
   if (radio) radio.checked = true;
   document.getElementById('rp').checked = true;
   document.getElementById('nt').value = '';
+  renderCatPicker();
   dlg.showModal();
 };
 
@@ -480,6 +632,7 @@ document.getElementById('ok').onclick = () => {
   const day = +document.querySelector('input[name=dy]:checked').value;
   const repeat = document.getElementById('rp').checked;
   const notifyTime = document.getElementById('nt').value || '';
+  const catId = getCat(draftCatId) ? draftCatId : '';
 
   if (editingId) {
     const target = S.tasks.find((t) => t.id === editingId);
@@ -488,6 +641,7 @@ document.getElementById('ok').onclick = () => {
       target.day = day;
       target.repeat = repeat;
       target.notifyTime = notifyTime;
+      target.catId = catId;
     }
   } else {
     S.tasks.push({
@@ -496,6 +650,7 @@ document.getElementById('ok').onclick = () => {
       day,
       repeat,
       notifyTime,
+      catId,
       week: wkKey(now())
     });
   }
@@ -505,6 +660,78 @@ document.getElementById('ok').onclick = () => {
   persist();
 };
 
+/* 카테고리 색상 관리 모달 */
+const catDlg = document.getElementById('catDlg');
+
+window.updateCatColor = function(id, hex) {
+  const target = (S.categories || []).find((c) => c.id === id);
+  if (!target) return;
+  target.color = hex;
+  render();
+  persist();
+};
+
+window.updateCatName = function(id, val) {
+  const name = val.trim();
+  const target = (S.categories || []).find((c) => c.id === id);
+  if (!target || !name) return;
+  target.name = name.slice(0, 16);
+  render();
+  persist();
+};
+
+window.removeCategory = function(id) {
+  S.categories = (S.categories || []).filter((c) => c.id !== id);
+  S.tasks.forEach((t) => { if (t.catId === id) t.catId = ''; });
+  if (selectedCat === id) selectedCat = null;
+  renderCatManager();
+  render();
+  persist();
+};
+
+function renderCatManager() {
+  const cats = S.categories || [];
+  document.getElementById('catManageList').innerHTML = cats.length
+    ? cats.map((c) => `
+      <div class="cat-manage-row">
+        <input type="color" value="${esc(c.color)}" onchange="updateCatColor('${esc(c.id)}', this.value)">
+        <input type="text" value="${esc(c.name)}" maxlength="16" onchange="updateCatName('${esc(c.id)}', this.value)">
+        <button type="button" class="x" onclick="removeCategory('${esc(c.id)}')" aria-label="삭제">×</button>
+      </div>
+    `).join('')
+    : '<div class="sub" style="padding:10px 0">등록된 카테고리가 없음</div>';
+
+  document.getElementById('catPresetSwatches').innerHTML = CAT_PRESETS.map((hex) =>
+    `<button type="button" class="msw" style="background:${hex}" onclick="document.getElementById('newCatColor').value='${hex}'"></button>`
+  ).join('');
+}
+
+document.getElementById('btnCats').onclick = () => {
+  renderCatManager();
+  catDlg.showModal();
+};
+
+document.getElementById('btnAddCat').onclick = () => {
+  const nameInput = document.getElementById('newCatName');
+  const colorInput = document.getElementById('newCatColor');
+  const name = nameInput.value.trim();
+  if (!name) {
+    showToast('카테고리 이름을 입력하셈');
+    return;
+  }
+  S.categories = [
+    ...(S.categories || []),
+    { id: 'cat_' + Date.now().toString(36), name: name.slice(0, 16), color: colorInput.value || '#3b6cf6' }
+  ];
+  nameInput.value = '';
+  renderCatManager();
+  render();
+  persist();
+};
+
+document.getElementById('closeCatDlg').onclick = () => catDlg.close();
+
+/* 테마 모달 */
 const themeDlg = document.getElementById('themeDlg');
 function renderThemeControls() {
   const mode = S.theme?.mode || 'system';
@@ -544,6 +771,7 @@ document.getElementById('btnReqPerm').onclick = async () => {
   showToast('알림 권한 상태: ' + perm);
 };
 
+/* 인증 */
 const authErr = document.getElementById('authErr');
 document.getElementById('btnLogin').onclick = async () => {
   authErr.textContent = '';
@@ -566,8 +794,9 @@ onAuthStateChanged(auth, (user) => {
   if (unsubDoc) { unsubDoc(); unsubDoc = null; }
   currentUser = user;
   if (!user) {
-    S = { tasks: [], done: {}, theme: { ...DEFAULT_THEME } };
+    S = { tasks: [], done: {}, categories: [...DEFAULT_CATEGORIES], theme: { ...DEFAULT_THEME } };
     selectedDay = null;
+    selectedCat = null;
     applyTheme();
     document.getElementById('appView').style.display = 'none';
     document.getElementById('authView').style.display = 'block';
@@ -587,6 +816,7 @@ onAuthStateChanged(auth, (user) => {
         S = {
           tasks: Array.isArray(d.tasks) ? d.tasks : [],
           done: d.done && typeof d.done === 'object' ? d.done : {},
+          categories: Array.isArray(d.categories) ? normalizeCategories(d.categories) : [...DEFAULT_CATEGORIES],
           theme: { ...DEFAULT_THEME, ...(d.theme || {}) }
         };
         saveCache(user.uid, S);
@@ -603,7 +833,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && currentUser) syncNow();
+  if (document.visibilityState === 'visible' && currentUser) syncNow(false);
   render();
   checkReminders();
 });
