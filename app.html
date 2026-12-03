@@ -29,13 +29,12 @@ h1{font-size:20px;margin:4px 0 2px}
 .day-btn.sel{background:var(--ac);border-color:var(--ac);color:#fff}
 .day-btn.sel .dn,.day-btn.sel .dd{color:#fff}
 .day-btn.sel .dot{background:#fff !important}
-.cat-strip{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
-.cat-strip::-webkit-scrollbar{display:none}
-.cat-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:12px;cursor:pointer;white-space:nowrap;flex:none}
-.cat-chip .cdot{width:8px;height:8px;border-radius:50%;flex:none}
-.cat-chip.on{border-color:var(--tx);font-weight:700;background:var(--nu)}
 .filter-bar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px;font-size:12px;color:var(--sub)}
 .link-btn{background:none;border:0;color:var(--ac);font-size:12px;font-weight:600;cursor:pointer;padding:0}
+.cat-divider{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.2px;user-select:none}
+.cat-divider:first-child{margin-top:4px}
+.cat-divider::before,.cat-divider::after{content:"";flex:1;height:1px;border-top:1px dashed var(--line)}
+.cat-divider .d-label{white-space:nowrap}
 .t{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:12px 12px;margin-bottom:8px}
 .t.d .n{text-decoration:line-through;color:var(--sub)}
 .n{flex:1;min-width:0}
@@ -127,10 +126,9 @@ input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line
   <div class="bar"><i id="pb"></i></div>
 
   <div class="week-strip" id="weekStrip"></div>
-  <div class="cat-strip" id="catStrip"></div>
   <div class="filter-bar">
     <span id="filterLabel">이번 주 전체 일정</span>
-    <button class="link-btn" id="btnResetFilter" style="display:none">필터 초기화</button>
+    <button class="link-btn" id="btnResetDay" style="display:none">전체 보기</button>
   </div>
 
   <div id="list"></div>
@@ -158,7 +156,7 @@ input[type=color]{width:42px;height:38px;padding:2px;border:1px solid var(--line
 
 <dialog id="catDlg">
   <div class="dlg-title">카테고리 색상 관리</div>
-  <div class="sub" style="margin-bottom:8px">색상과 이름을 자유롭게 만들어 할 일을 구분할 수 있음.</div>
+  <div class="sub" style="margin-bottom:8px">한 스크롤 목록에 ---[이름]--- 구분선과 색상이 적용됨.</div>
   <div id="catManageList"></div>
   <div class="cat-add-box">
     <input type="color" id="newCatColor" value="#3b6cf6" title="카테고리 색상 선택">
@@ -236,7 +234,6 @@ let S = { tasks: [], done: {}, categories: [...DEFAULT_CATEGORIES], theme: { ...
 let currentUser = null;
 let unsubDoc = null;
 let selectedDay = null;
-let selectedCat = null; // null = 전체, 'none' = 미분류, 또는 cat.id
 let editingId = null;
 let draftCatId = '';
 let lastSyncAt = 0;
@@ -374,6 +371,11 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 function visible() { const k = wkKey(now()); return S.tasks.filter((t) => t.repeat || t.week === k); }
 const isDone = (t) => !!S.done[wkKey(now()) + ':' + t.id];
 
+// 단발성 할 일 중 오늘보다 요일이 앞선 항목은 기한지남(D+n 개념)으로 취급해 맨 밑으로 내림
+function isPastDue(t) {
+  return !t.repeat && t.day < dow(now());
+}
+
 function badge(t) {
   if (isDone(t)) return ['완료', 'gr'];
   const todayIdx = dow(now());
@@ -390,7 +392,11 @@ function badge(t) {
 }
 
 function sorted(list) {
-  return [...list].sort((a, b) => (isDone(a) - isDone(b)) || (a.day - b.day));
+  return [...list].sort((a, b) =>
+    (isPastDue(a) - isPastDue(b)) ||
+    (isDone(a) - isDone(b)) ||
+    (a.day - b.day)
+  );
 }
 
 function triggerReminder(task) {
@@ -454,10 +460,6 @@ window.selectDay = function(dayIdx) {
   selectedDay = (selectedDay === dayIdx) ? null : dayIdx;
   render();
 };
-window.selectCatFilter = function(catId) {
-  selectedCat = (selectedCat === catId) ? null : catId;
-  render();
-};
 
 function renderWeekStrip(allVisible) {
   const d = now();
@@ -484,35 +486,11 @@ function renderWeekStrip(allVisible) {
       <div class="dots">${dotsHtml}</div>
     </button>`;
   }).join('');
-}
 
-function renderCatStrip() {
-  const cats = S.categories || [];
-  const chips = [
-    `<button type="button" class="cat-chip ${selectedCat === null ? 'on' : ''}" onclick="selectCatFilter(null)">전체</button>`,
-    ...cats.map((c) =>
-      `<button type="button" class="cat-chip ${selectedCat === c.id ? 'on' : ''}" onclick="selectCatFilter('${esc(c.id)}')">
-        <span class="cdot" style="background:${esc(c.color)}"></span>${esc(c.name)}
-      </button>`
-    ),
-    `<button type="button" class="cat-chip ${selectedCat === 'none' ? 'on' : ''}" onclick="selectCatFilter('none')">미분류</button>`
-  ];
-  document.getElementById('catStrip').innerHTML = chips.join('');
-}
-
-function renderFilterBar() {
-  const resetBtn = document.getElementById('btnResetFilter');
+  const resetBtn = document.getElementById('btnResetDay');
   const filterLabel = document.getElementById('filterLabel');
-  const parts = [];
-  if (selectedDay !== null) parts.push(`${D[selectedDay]}요일`);
-  if (selectedCat === 'none') parts.push('미분류');
-  else if (selectedCat) {
-    const c = getCat(selectedCat);
-    if (c) parts.push(c.name);
-  }
-
-  if (parts.length) {
-    filterLabel.textContent = `${parts.join(' · ')} 필터링 중`;
+  if (selectedDay !== null) {
+    filterLabel.textContent = `${D[selectedDay]}요일 일정 보기`;
     resetBtn.style.display = 'inline';
   } else {
     filterLabel.textContent = '이번 주 전체 일정';
@@ -520,13 +498,57 @@ function renderFilterBar() {
   }
 }
 
+function renderTaskCard(t) {
+  const [b, c] = badge(t);
+  const cat = getCat(t.catId);
+  const borderStyle = cat ? `border-left-color:${esc(cat.color)}` : '';
+  const catTag = cat
+    ? `<span class="cat-tag" style="background:${esc(cat.color)}">${esc(cat.name)}</span>`
+    : '';
+  const meta = `${D[t.day]}요일 마감${t.repeat ? ' · 매주 반복' : ''}${t.notifyTime ? ' · 알림 ' + esc(t.notifyTime) : ''}`;
+  return `<div class="t ${isDone(t) ? 'd' : ''}" style="${borderStyle}">
+    <button class="ck ${isDone(t) ? 'on' : ''}" onclick="toggle('${esc(t.id)}')">${isDone(t) ? '✓' : ''}</button>
+    <div class="n">
+      <div class="n-top">${catTag}<b>${esc(t.title)}</b></div>
+      <span class="meta">${meta}</span>
+    </div>
+    <span class="b ${c}">${b}</span>
+    <button class="icon-btn" onclick="openEdit('${esc(t.id)}')">수정</button>
+    <button class="x" onclick="del('${esc(t.id)}')" aria-label="삭제">×</button>
+  </div>`;
+}
+
+// 한 스크롤 안에서 ---[카테고리이름]--- 구분선으로 이어 붙이기
+function renderSingleScrollByCategory(items) {
+  if (!items.length) {
+    return `<div class="empty">${selectedDay !== null ? D[selectedDay] + '요일에 등록된 할 일이 없음' : '+ 버튼으로 이번 주 할 일을 추가해 보세요'}</div>`;
+  }
+
+  const groups = [];
+  const cats = S.categories || [];
+
+  cats.forEach((cat) => {
+    const groupTasks = sorted(items.filter((t) => t.catId === cat.id));
+    if (groupTasks.length) {
+      groups.push({ label: cat.name, color: cat.color, tasks: groupTasks });
+    }
+  });
+
+  const uncategorized = sorted(items.filter((t) => !getCat(t.catId)));
+  if (uncategorized.length) {
+    groups.push({ label: '미분류', color: '', tasks: uncategorized });
+  }
+
+  return groups.map((g) => {
+    const colorStyle = g.color ? `style="color:${esc(g.color)}"` : '';
+    const divider = `<div class="cat-divider" ${colorStyle}><span class="d-label">---[${esc(g.label)}]---</span></div>`;
+    return divider + g.tasks.map(renderTaskCard).join('');
+  }).join('');
+}
+
 function render() {
   if (!currentUser) return;
   applyTheme();
-
-  if (selectedCat && selectedCat !== 'none' && !getCat(selectedCat)) {
-    selectedCat = null;
-  }
 
   const allVisible = visible();
   const dnAll = allVisible.filter(isDone).length;
@@ -538,35 +560,12 @@ function render() {
   document.getElementById('pb').style.width = (allVisible.length ? dnAll / allVisible.length * 100 : 0) + '%';
 
   renderWeekStrip(allVisible);
-  renderCatStrip();
-  renderFilterBar();
 
-  let filtered = allVisible;
-  if (selectedDay !== null) filtered = filtered.filter((t) => t.day === selectedDay);
-  if (selectedCat === 'none') filtered = filtered.filter((t) => !getCat(t.catId));
-  else if (selectedCat) filtered = filtered.filter((t) => t.catId === selectedCat);
+  const filtered = selectedDay !== null
+    ? allVisible.filter((t) => t.day === selectedDay)
+    : allVisible;
 
-  const listItems = sorted(filtered);
-
-  document.getElementById('list').innerHTML = listItems.length ? listItems.map((t) => {
-    const [b, c] = badge(t);
-    const cat = getCat(t.catId);
-    const borderStyle = cat ? `border-left-color:${esc(cat.color)}` : '';
-    const catTag = cat
-      ? `<span class="cat-tag" style="background:${esc(cat.color)}">${esc(cat.name)}</span>`
-      : '';
-    const meta = `${D[t.day]}요일 마감${t.repeat ? ' · 매주 반복' : ''}${t.notifyTime ? ' · 알림 ' + esc(t.notifyTime) : ''}`;
-    return `<div class="t ${isDone(t) ? 'd' : ''}" style="${borderStyle}">
-      <button class="ck ${isDone(t) ? 'on' : ''}" onclick="toggle('${esc(t.id)}')">${isDone(t) ? '✓' : ''}</button>
-      <div class="n">
-        <div class="n-top">${catTag}<b>${esc(t.title)}</b></div>
-        <span class="meta">${meta}</span>
-      </div>
-      <span class="b ${c}">${b}</span>
-      <button class="icon-btn" onclick="openEdit('${esc(t.id)}')">수정</button>
-      <button class="x" onclick="del('${esc(t.id)}')" aria-label="삭제">×</button>
-    </div>`;
-  }).join('') : `<div class="empty">조건에 맞는 할 일이 없음</div>`;
+  document.getElementById('list').innerHTML = renderSingleScrollByCategory(filtered);
 
   const wgSorted = sorted(allVisible);
   const open = wgSorted.filter((t) => !isDone(t))[0];
@@ -581,9 +580,8 @@ function render() {
 
 document.getElementById('btnRefresh').onclick = () => syncNow(true);
 
-document.getElementById('btnResetFilter').onclick = () => {
+document.getElementById('btnResetDay').onclick = () => {
   selectedDay = null;
-  selectedCat = null;
   render();
 };
 
@@ -599,7 +597,7 @@ window.pickDraftCat = function(id) {
 function renderCatPicker() {
   const cats = S.categories || [];
   const items = [
-    `<button type="button" class="cat-opt ${draftCatId === '' ? 'on' : ''}" onclick="pickDraftCat('')">없음</button>`,
+    `<button type="button" class="cat-opt ${draftCatId === '' ? 'on' : ''}" onclick="pickDraftCat('')">미분류</button>`,
     ...cats.map((c) =>
       `<button type="button" class="cat-opt ${draftCatId === c.id ? 'on' : ''}" onclick="pickDraftCat('${esc(c.id)}')">
         <span class="cdot" style="width:8px;height:8px;border-radius:50%;background:${esc(c.color)}"></span>${esc(c.name)}
@@ -611,7 +609,7 @@ function renderCatPicker() {
 
 document.getElementById('add').onclick = () => {
   editingId = null;
-  draftCatId = (selectedCat && selectedCat !== 'none' && getCat(selectedCat)) ? selectedCat : '';
+  draftCatId = '';
   document.getElementById('dlgTitle').textContent = '할 일 추가';
   document.getElementById('ok').textContent = '추가';
   document.getElementById('ti').value = '';
@@ -683,7 +681,6 @@ window.updateCatName = function(id, val) {
 window.removeCategory = function(id) {
   S.categories = (S.categories || []).filter((c) => c.id !== id);
   S.tasks.forEach((t) => { if (t.catId === id) t.catId = ''; });
-  if (selectedCat === id) selectedCat = null;
   renderCatManager();
   render();
   persist();
@@ -796,7 +793,6 @@ onAuthStateChanged(auth, (user) => {
   if (!user) {
     S = { tasks: [], done: {}, categories: [...DEFAULT_CATEGORIES], theme: { ...DEFAULT_THEME } };
     selectedDay = null;
-    selectedCat = null;
     applyTheme();
     document.getElementById('appView').style.display = 'none';
     document.getElementById('authView').style.display = 'block';
